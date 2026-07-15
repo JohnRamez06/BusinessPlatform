@@ -1,0 +1,15 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Business profiles are public data — anyone can view a business's
+    // public profile page, and public pages need to query by username.
+    // Only the signed-in owner can create/update/delete their own document.
+    match /businesses/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid;
+      allow update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
+    }
+  }
+}
